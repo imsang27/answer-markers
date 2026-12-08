@@ -1,12 +1,14 @@
 {
   "name": "answer-markers",
-  "owner": { "name": "imsang27" },
-  "description": "Claude Code plugin that renders conclusion, must-read, assumption and decision markers in Claude's replies as colored callouts",
+  "owner": {
+    "name": "imsang27"
+  },
+  "description": "Claude Code plugin that draws conclusion, must-read, assumption and decision markers in Claude's replies as colored callout boxes",
   "plugins": [
     {
       "name": "answer-markers",
       "source": "./",
-      "description": "Renders 📌 결론, ⚠️ 꼭 읽기, 🤔 AI가 정해둔 것, 🙋 직접 정하기 markers in Claude's replies as colored callouts"
+      "description": "Draws 📌 Conclusion, ⚠️ Must read, 🤔 Assumed and 🙋 Your call markers (or their Korean names) in Claude's replies as colored callout boxes"
     }
   ]
 }

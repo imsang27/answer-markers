@@ -62,6 +62,34 @@ test('a reply with markers draws labelled callouts', async ($, on) => {
   await ui.unmount()
 })
 
+test('English markers work and keep their own title', async ($, on) => {
+  const s = split(
+    [
+      '> 📌 **Conclusion:** Back up weekly.',
+      '',
+      '> ⚠️ **Must read:** The first run overwrites.',
+      '',
+      '> 🤔 **Assumed:** 3 a.m.',
+      '',
+      '> 🙋 **Your call:** Keep how many?',
+    ].join('\n'),
+  )
+  expect(s.map(x => (x.type === 'callout' ? `${x.kind}:${x.name}` : 'text'))).toEqual([
+    'conclusion:Conclusion',
+    'mustRead:Must read',
+    'assumed:Assumed',
+    'decide:Your call',
+  ])
+
+  on('ui.render', ($, e) => {
+    const { Text } = $.ui.resolve(e)
+    return <Text>engine</Text>
+  })
+  const ui = await $.ui.mount(MSG('> 📌 **Conclusion:** Back up weekly.'))
+  expect((await ui.find({ type: 'Text', text: /Conclusion/ }))?.text).toBe('📌 Conclusion')
+  await ui.unmount()
+})
+
 test('a reply without markers is left to the engine', async ($, on) => {
   on('ui.render', ($, e) => {
     const { Text } = $.ui.resolve(e)

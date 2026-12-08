@@ -2,7 +2,7 @@
 
 **English** | [한국어](README.ko.md)
 
-**answer-markers is a Claude Code plugin (mod) that draws four markers in Claude's replies (conclusion, must-read, assumption, and decision) as colored callout boxes.** You can skim a long AI answer and still catch the conclusion, the warning you can't miss, the assumptions the AI made for you, and the choice that's yours to make.
+**answer-markers is a Claude Code plugin (mod) that draws four markers in Claude's replies as colored callout boxes: conclusion, must-read, assumption, and decision.** You can skim a long AI answer and still catch the conclusion, the warning you can't miss, the assumptions the AI made for you, and the choice that's yours to make.
 
 ## Why
 
@@ -10,16 +10,38 @@ People skim AI answers. Skimming slides into outsourcing: you hand everything to
 
 ## The four markers
 
-| Marker (as written in the reply) | Meaning | Drawn as |
+| Marker | Meaning | Drawn as |
 |---|---|---|
-| `> 📌 **결론:**` | Conclusion: the one or two sentences worth reading | Bold border, large title, blue |
-| `> ⚠️ **꼭 읽기:**` | Must-read: what costs you or breaks things if missed | Thin rounded border, yellow |
-| `> 🤔 **AI가 정해둔 것:**` | Assumption: what the AI assumed or chose without asking | Thin border, gray |
-| `> 🙋 **직접 정하기:**` | Decision: a choice you have to answer before work goes on | Double border |
+| 📌 **Conclusion:** | The one or two sentences worth reading | Bold border, large title, blue |
+| ⚠️ **Must read:** | What costs you or breaks things if missed | Thin rounded border, yellow |
+| 🤔 **Assumed:** | What the AI assumed or chose without asking | Thin border, gray |
+| 🙋 **Your call:** | A choice you have to answer before work goes on | Double border |
 
-- The marker text is Korean, and the plugin matches it exactly. The box titles are drawn in Korean too.
+A marker is a blockquote whose first line starts with the emoji and the bold name, for example `> 📌 **Conclusion:** ...`. The Korean names (결론, 꼭 읽기, AI가 정해둔 것, 직접 정하기) work too, and the box title shows the name as written.
+
 - Replies without markers, ordinary quotes, and text inside code blocks are left alone.
 - Only the drawing changes. Stored messages, copy, and export keep the original markdown.
+
+## What it looks like
+
+Here's a reply with markers. GitHub can't run the plugin, so this preview uses GitHub's own callouts, which come close to how the plugin draws them in Claude Code.
+
+> [!NOTE]
+> **📌 Conclusion**
+>
+> Put your Obsidian vault in a git repository and auto-commit once a day.
+
+Install the Git plugin for Obsidian, connect the vault to a private GitHub repository, and set the auto-commit interval to 1440 minutes.
+
+> [!WARNING]
+> **⚠️ Must read**
+>
+> Make the repository private. A public one shows your notes to everyone.
+
+> [!IMPORTANT]
+> **🙋 Your call**
+>
+> If attachments pass 1 GB, keep them in git or move them to cloud storage?
 
 ## Install
 
@@ -43,63 +65,57 @@ In the desktop app, `/plugin` doesn't run. Click **+** next to the prompt box, g
 
 **Installing the plugin alone changes nothing.** The plugin only draws the markers; Claude writes them when it follows a rule. Paste the rules below into `~/.claude/CLAUDE.md` (all projects) or a project's `CLAUDE.md`. They apply from the next session you start.
 
-````markdown
+```markdown
 # Answer markers
 
-People skim answers instead of reading them in full. Make the conclusion, what must not be missed, what I have to decide, and what you decided for me visible at a glance.
+People skim answers instead of reading them in full. Make the conclusion, what
+must not be missed, what I have to decide, and what you decided for me visible
+at a glance.
 
 ## The four markers
 
-Write the markers exactly as shown, in Korean, even when answering in another language.
+Start each marker on the first line of a blockquote, written exactly like this:
 
-| Marker | Meaning | How many |
-|---|---|---|
-| `📌 **결론:**` | Conclusion: one or two sentences that are enough on their own | 1 |
-| `⚠️ **꼭 읽기:**` | Must-read: what costs me or breaks things if missed (data loss, irreversible actions, cost, common traps) | 0–2 |
-| `🤔 **AI가 정해둔 것:**` | Assumption: anything you assumed or chose without asking that changes the outcome | Only when needed |
-| `🙋 **직접 정하기:**` | Decision: a choice I must answer before work can continue | Only when needed, 0–1 |
+- `> 📌 **Conclusion:**` one or two sentences that are enough on their own. Exactly 1.
+- `> ⚠️ **Must read:**` what costs me or breaks things if missed (data loss,
+  irreversible actions, cost, common traps). 0 to 2.
+- `> 🤔 **Assumed:**` anything you assumed or chose without asking that changes
+  the outcome. Only when needed.
+- `> 🙋 **Your call:**` a choice I must answer before work can continue.
+  Only when needed, at most 1.
 
-## How to use them
+## Where they go
 
-- Start each marker on the first line of a blockquote (`> `), exactly as written above.
-  ```
-  > 📌 **결론:** Run the backup weekly and leave the originals untouched.
-  ```
-- Put 📌 first. Put ⚠️ right next to what it's about, or right after 📌 if it affects the whole answer. Gather 🤔 near the end. Put 🙋 on the last line, as one short question.
-- No marker is information too: no ⚠️ means it's safe to skip. Don't exceed the limits.
+- Put Conclusion first.
+- Put Must read right next to what it's about, or right after Conclusion if it
+  affects the whole answer.
+- Gather Assumed near the end.
+- Put Your call on the last line, as one short question.
+
+## Rules
+
+- No marker is information too: no Must read means it's safe to skip. Don't
+  exceed the limits.
 - Use these four emoji for markers only, never for decoration.
-- Use 🙋 only when a decision is genuinely mine, and name the options. If convention settles it, note it under 🤔 and go on.
-- Under 🤔, list only assumptions that change the result.
-- Don't use markers in short answers (three lines or fewer) or simple factual answers.
-- Use them in chat replies only, never in files, documents, code, commit messages, or PR descriptions.
-````
-
-## What it looks like
-
-When Claude replies like this:
-
-```markdown
-> 📌 **결론:** Put your Obsidian vault in a git repository and auto-commit once a day.
-
-Setup steps...
-
-> ⚠️ **꼭 읽기:** Make the repository private.
-
-> 🙋 **직접 정하기:** If attachments pass 1 GB, keep them in git or move them to cloud storage?
+- Use Your call only when a decision is genuinely mine, and name the options.
+  If convention settles it, note it under Assumed and go on.
+- Under Assumed, list only assumptions that change the result.
+- Don't use markers in short answers (three lines or fewer) or simple factual
+  answers.
+- Use them in chat replies only, never in files, documents, code, commit
+  messages, or PR descriptions.
 ```
-
-the three marked blocks are drawn as a blue box, a yellow box, and a double-bordered box, and the paragraph in between stays as usual.
 
 ## FAQ
 
 ### What is answer-markers?
-A Claude Code plugin (mod) that draws blockquotes starting with 📌 결론 (conclusion), ⚠️ 꼭 읽기 (must-read), 🤔 AI가 정해둔 것 (assumption), or 🙋 직접 정하기 (decision) in Claude's replies as callout boxes with different colors and borders.
+A Claude Code plugin (mod) that draws blockquotes starting with 📌 Conclusion, ⚠️ Must read, 🤔 Assumed, or 🙋 Your call in Claude's replies as callout boxes with different colors and borders.
 
 ### I installed it and nothing changed.
 Claude has to write the markers before any box is drawn. Add the CLAUDE.md rules above and start a new session.
 
-### Why are the markers in Korean?
-The plugin was made for Korean users and matches the Korean marker text exactly. The rules above tell Claude to write the markers in Korean even when the rest of the answer is in English.
+### Can I use Korean markers?
+Yes. `결론`, `꼭 읽기`, `AI가 정해둔 것`, and `직접 정하기` work the same way. See the [Korean README](README.ko.md).
 
 ### Does it change my stored conversations?
 No. It only changes how replies are drawn. History, copy, and export keep the original markdown.

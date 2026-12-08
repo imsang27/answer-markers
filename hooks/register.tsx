@@ -3,7 +3,7 @@ import type { Color, Register } from 'claude-code'
 type Kind = 'conclusion' | 'mustRead' | 'assumed' | 'decide'
 
 type Style = {
-  label: string
+  emoji: string
   color: Color
   borderStyle: string
   labelSize?: 'body' | 'heading'
@@ -13,31 +13,41 @@ type Style = {
 
 const STYLES: Record<Kind, Style> = {
   conclusion: {
-    label: '📌 결론',
+    emoji: '📌',
     color: 'suggestion',
     borderStyle: 'bold',
     labelSize: 'heading',
     paddingX: 2,
     paddingY: 1,
   },
-  mustRead: { label: '⚠️ 꼭 읽기', color: 'warning', borderStyle: 'round' },
-  assumed: { label: '🤔 AI가 정해둔 것', color: 'inactive', borderStyle: 'single' },
-  decide: { label: '🙋 직접 정하기', color: 'permission', borderStyle: 'double' },
+  mustRead: { emoji: '⚠️', color: 'warning', borderStyle: 'round' },
+  assumed: { emoji: '🤔', color: 'inactive', borderStyle: 'single' },
+  decide: { emoji: '🙋', color: 'permission', borderStyle: 'double' },
 }
 
+/** Marker names, Korean and English; the box title uses the name as written. */
 const KINDS: Record<string, Kind> = {
   '결론': 'conclusion',
   '꼭 읽기': 'mustRead',
   'AI가 정해둔 것': 'assumed',
   '직접 정하기': 'decide',
+  'Conclusion': 'conclusion',
+  'Must read': 'mustRead',
+  'Assumed': 'assumed',
+  'Your call': 'decide',
 }
 
 const MARKER =
-  /^\s*(?:📌|⚠️?|🤔|🙋)\s*\*\*\s*(결론|꼭 읽기|AI가 정해둔 것|직접 정하기)\s*:?\s*\*\*\s*:?\s*/u
+  /^\s*(?:📌|⚠️?|🤔|🙋)\s*\*\*\s*(결론|꼭 읽기|AI가 정해둔 것|직접 정하기|Conclusion|Must read|Assumed|Your call)\s*:?\s*\*\*\s*:?\s*/iu
 
 export type Segment =
   | { type: 'text'; text: string }
-  | { type: 'callout'; kind: Kind; text: string }
+  | { type: 'callout'; kind: Kind; name: string; text: string }
+
+function kindOf(name: string): Kind | undefined {
+  const key = Object.keys(KINDS).find(k => k.toLowerCase() === name.toLowerCase())
+  return key === undefined ? undefined : KINDS[key]
+}
 
 const QUOTE = /^ {0,3}>/
 const FENCE = /^ {0,3}(```|~~~)/
@@ -88,11 +98,12 @@ export function split(text: string): Segment[] {
       }
       const first = run[0] ?? ''
       const m = first.match(MARKER)
-      const kind = m ? KINDS[m[1] ?? ''] : undefined
+      const name = m?.[1] ?? ''
+      const kind = m ? kindOf(name) : undefined
       if (m && kind) {
         flush()
         const body = [first.slice(m[0].length), ...run.slice(1)].join('\n').trim()
-        out.push({ type: 'callout', kind, text: body })
+        out.push({ type: 'callout', kind, name, text: body })
       } else {
         plain.push(...lines.slice(i, j))
       }
@@ -133,7 +144,7 @@ export const register: Register = on => {
               paddingY={style.paddingY ?? 0}
             >
               <Text color={style.color} weight="bold" size={style.labelSize ?? 'body'}>
-                {style.label}
+                {`${style.emoji} ${s.name}`}
               </Text>
               {s.text !== '' && <Markdown text={s.text} />}
             </Box>
