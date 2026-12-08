@@ -1,0 +1,5 @@
+{
+  "name": "answer-markers",
+  "owner": { "name": "imsang27" },
+  "plugins": [{ "name": "answer-markers", "source": "./" }]
+}

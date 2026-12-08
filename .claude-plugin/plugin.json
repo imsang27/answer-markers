@@ -1,0 +1,5 @@
+{
+  "name": "answer-markers",
+  "version": "0.1.0",
+  "description": "Draws the 결론 / 꼭 읽기 / AI가 정해둔 것 / 직접 정하기 quote markers in Claude's replies as colored callouts"
+}
